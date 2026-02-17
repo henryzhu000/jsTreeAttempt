@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HTML + SVG connectors</title>
+
+<style>
+  body {
+    margin: 20px;
+    font-family: Arial, sans-serif;
+  }
+
+  .stage {
+    position: relative;
+    display: inline-block;
+  }
+
+  .html-layer {
+    position: relative;
+  }
+
+  .svg-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+
+  .node {
+    position: absolute;
+    padding: 2px 6px;
+    background: white;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="stage" id="stage">
+
+  <svg class="svg-layer" id="svg"></svg>
+
+  <div class="html-layer" id="html">
+
+    <div class="node" style="left:40px; top:40px;">Item 1</div>
+    <div class="node" style="left:80px; top:80px;">Folder A</div>
+    <div class="node" style="left:140px; top:120px;">Item A1</div>
+    <div class="node" style="left:140px; top:160px;">Item A2</div>
+
+    <div class="node" style="left:80px; top:200px;">Folder B</div>
+    <div class="node" style="left:140px; top:240px;">Item B1</div>
+
+    <div class="node" style="left:40px; top:280px;">Item 2</div>
+    <div class="node" style="left:80px; top:320px;">Item 2.1</div>
+
+  </div>
+</div>
+
+<script>
+const svg = document.getElementById("svg");
+const html = document.getElementById("html");
+
+/* ---------- dotted line API ---------- */
+
+function dottedLine(x1, y1, x2, y2) {
+  const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1", x1);
+  line.setAttribute("y1", y1);
+  line.setAttribute("x2", x2);
+  line.setAttribute("y2", y2);
+  line.setAttribute("stroke", "#b8b8b8");
+  line.setAttribute("stroke-width", "1");
+  line.setAttribute("stroke-dasharray", "1 3");
+  svg.appendChild(line);
+}
+
+function dottedH(x,y,w){ dottedLine(x,y,x+w,y); }
+function dottedV(x,y,h){ dottedLine(x,y,x,y+h); }
+
+/* ---------- size SVG to HTML bounds ---------- */
+
+function resizeSVG() {
+  const rect = html.getBoundingClientRect();
+  svg.setAttribute("width", rect.width);
+  svg.setAttribute("height", rect.height);
+}
+
+/* ---------- draw connectors ---------- */
+
+function drawLines() {
+  svg.innerHTML = ""; // clear old
+
+  /* spine 1 */
+  dottedV(60,50,200);
+
+  /* elbows */
+  dottedH(60,60,20);
+  dottedH(60,290,20);
+
+  /* spine 2 */
+  dottedV(120,90,170);
+
+  /* elbows */
+  dottedH(120,130,20);
+  dottedH(120,170,20);
+  dottedH(120,250,20);
+}
+
+/* ---------- ensure layout ready ---------- */
+
+function layoutAndDraw() {
+  resizeSVG();
+  drawLines();
+}
+
+/* after DOM + layout */
+requestAnimationFrame(layoutAndDraw);
+
+/* also update if window resizes */
+window.addEventListener("resize", layoutAndDraw);
+
+</script>
+</body>
+</html>

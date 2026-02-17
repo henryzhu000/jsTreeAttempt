@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HTML + SVG connectors</title>
+
+<style>
+  body { margin:20px; font-family: Arial; }
+
+
+  /* HTML layer */
+  .html-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* SVG overlay */
+  .svg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none; /* clicks pass to HTML */
+  }
+
+  .node {
+    position: absolute;
+    padding: 2px 6px;
+    background: white;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- SVG overlay -->
+  <svg class="svg-layer" id="svg"></svg>
+
+  <!-- HTML content -->
+  <div class="html-layer">
+
+    <div class="node" style="left:40px; top:40px;">Item 1</div>
+    <div class="node" style="left:80px; top:80px;">Folder A</div>
+    <div class="node" style="left:140px; top:120px;">Item A1</div>
+    <div class="node" style="left:140px; top:160px;">Item A2</div>
+
+    <div class="node" style="left:80px; top:200px;">Folder B</div>
+    <div class="node" style="left:140px; top:240px;">Item B1</div>
+
+  </div>
+</div>
+
+<script>
+const svg = document.getElementById("svg");
+
+/*
+  draw dotted line between XY
+*/
+function dottedLine(x1, y1, x2, y2) {
+  const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1", x1);
+  line.setAttribute("y1", y1);
+  line.setAttribute("x2", x2);
+  line.setAttribute("y2", y2);
+  line.setAttribute("stroke", "#b8b8b8");
+  line.setAttribute("stroke-width", "1");
+  line.setAttribute("stroke-dasharray", "1 3");
+  svg.appendChild(line);
+}
+
+/* helpers */
+function dottedH(x,y,w){ dottedLine(x,y,x+w,y); }
+function dottedV(x,y,h){ dottedLine(x,y,x,y+h); }
+
+/* ===== example connectors ===== */
+
+/* spine */
+dottedV(60,50,180);
+
+/* elbows */
+dottedH(60,60,20);
+dottedH(60,220,20);
+
+/* deeper spine */
+dottedV(120,90,140);
+
+/* elbows */
+dottedH(120,130,20);
+dottedH(120,170,2000);
+
+
+dottedV(140,190,200);
+
+</script>
+
+</body>
+</html>

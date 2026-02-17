@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>JS styled tree</title>
+</head>
+
+<body>
+
+<div id="myTree"></div>
+
+<script>
+function createJsTreeLike(container){
+
+  /* ===== container ===== */
+  container.style.position = "relative";
+  container.style.width = "400px";
+  container.style.height = "350px";
+  container.style.fontFamily = "Arial";
+
+  /* ===== SVG layer ===== */
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.style.position = "absolute";
+  svg.style.inset = "0";
+  svg.style.width = "100%";
+  svg.style.height = "100%";
+  svg.style.pointerEvents = "none";
+  container.appendChild(svg);
+
+  /* ===== HTML layer ===== */
+  const htmlLayer = document.createElement("div");
+  htmlLayer.style.position = "absolute";
+  htmlLayer.style.inset = "0";
+  container.appendChild(htmlLayer);
+
+  function node(text,x,y){
+    const n = document.createElement("div");
+    n.textContent = text;
+    n.style.position = "absolute";
+    n.style.left = x+"px";
+    n.style.top = y+"px";
+    n.style.padding = "2px 6px";
+    n.style.background = "white";
+    htmlLayer.appendChild(n);
+  }
+
+  /* ===== nodes ===== */
+  node("Item 1",40,40);
+
+  node("Folder A",80,80);
+  node("Item A1",140,120);
+  node("Item A2",140,160);
+
+  node("Folder B",80,200);
+  node("Item B1",140,240);
+
+  /* ===== size SVG ===== */
+  function sizeSVG(){
+    svg.setAttribute("width",container.clientWidth);
+    svg.setAttribute("height",container.clientHeight);
+  }
+  sizeSVG();
+  window.addEventListener("resize",sizeSVG);
+
+  /* ===== dotted lines ===== */
+  function dottedLine(x1,y1,x2,y2){
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+
+    x1=Math.round(x1)+0.5;
+    y1=Math.round(y1)+0.5;
+    x2=Math.round(x2)+0.5;
+    y2=Math.round(y2)+0.5;
+
+    line.setAttribute("x1",x1);
+    line.setAttribute("y1",y1);
+    line.setAttribute("x2",x2);
+    line.setAttribute("y2",y2);
+
+    line.setAttribute("stroke","#555");
+    line.setAttribute("stroke-width","1");
+    line.setAttribute("stroke-linecap","round");
+    line.setAttribute("stroke-dasharray","0 4");
+
+    svg.appendChild(line);
+  }
+
+  function dottedH(x,y,w){ dottedLine(x,y,x+w,y); }
+  function dottedV(x,y,h){ dottedLine(x,y,x,y+h); }
+
+  /* ===== triangles ===== */
+  function triangle(x,y,dir,size=8){
+    const poly = document.createElementNS("http://www.w3.org/2000/svg","polygon");
+
+    let pts;
+
+    if(dir==="right"){   // ▶ closed
+      pts = [
+        [x, y-size/2],
+        [x, y+size/2],
+        [x+size, y]
+      ];
+    }
+    else if(dir==="down"){ // ▼ open
+      pts = [
+        [x-size/2, y],
+        [x+size/2, y],
+        [x, y+size]
+      ];
+    }
+
+    poly.setAttribute(
+      "points",
+      pts.map(p=>p.join(",")).join(" ")
+    );
+    poly.setAttribute("fill","#555");
+
+    svg.appendChild(poly);
+  }
+
+  /* ===== connectors ===== */
+
+  // root to folders
+  dottedV(60,50,180);
+  dottedH(60,60,20);
+  dottedH(60,220,20);
+
+  // folder A children
+  dottedV(120,90,140);
+  dottedH(120,130,20);
+  dottedH(120,170,20);
+
+  // folder B child
+  dottedV(140,190,80);
+
+  /* ===== triangles ===== */
+
+  // Folder A open
+  triangle(60,60,"down");
+
+  // Folder B closed
+  triangle(60,220,"right");
+}
+
+/* init */
+createJsTreeLike(document.getElementById("myTree"));
+</script>
+
+</body>
+</html>
